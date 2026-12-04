@@ -9,6 +9,7 @@
 //   result — embaixo do resultado da calculadora; `lead` usa o dado calculado. No celular, quando
 //            a pessoa rola para além do bloco, aparece uma barra fina no rodapé (OfferBar).
 //            O guia de reconstituição (T1) tem copy própria: "um erro de interpretação pode custar caro".
+//            A tabela (TAB) abre com preço e botão, colados no número; quiz e detalhes vêm depois.
 //
 // Todas: botão verde direto no checkout da Kiwify (Ebook Checkout) e botão secundário para a
 // página do guia (Ebook Clique). `subject` (nome do peptídeo) entra na copy quando existe.
@@ -39,7 +40,7 @@ type Props = {
   /** Nome do peptídeo da página ou do cálculo: entra na copy da oferta. */
   subject?: string;
   className?: string;
-  /** Conteúdo extra no topo do bloco do resultado (ex.: resposta da pergunta do frasco). */
+  /** Conteúdo extra do bloco do resultado (pergunta do frasco): no topo; na tabela, depois do botão. */
   children?: ReactNode;
 };
 
@@ -119,7 +120,7 @@ function Contents({ offer, extra }: { offer: Offer; extra?: string }) {
 export default function EbookOffer({ offer, variant = 'card', lead, subject, className = '', children }: Props) {
   const ref = useRef<HTMLElement>(null);
   const pathname = usePathname() || '/';
-  // Para a barra do celular: o bloco já passou para cima da tela.
+  // Para a barra do celular: o bloco (na tabela, o botão) já passou para cima da tela.
   const [passed, setPassed] = useState(false);
 
   useEffect(() => {
@@ -133,7 +134,12 @@ export default function EbookOffer({ offer, variant = 'card', lead, subject, cla
     if (!el || !offer || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) trackOnce(EVENTS.ebookView, { ebook: offer.id, posicao: variant, pagina: pathname });
+        if (entry.isIntersecting) {
+          trackOnce(EVENTS.ebookView, { ebook: offer.id, posicao: variant, pagina: pathname });
+          if (variant === 'result' && offer.id === 'TAB') {
+            trackOnce(EVENTS.tableOfferView, { ebook: offer.id, posicao: variant, pagina: pathname });
+          }
+        }
         setPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0);
       },
       { threshold: 0.5 },
@@ -259,8 +265,59 @@ export default function EbookOffer({ offer, variant = 'card', lead, subject, cla
     );
   }
 
+  if (variant === 'result' && isTable) {
+    // O ref fica no bloco do botão: mede quem o viu e abre a barra do celular quando ele sai da tela.
+    return (
+      <>
+        <aside className={`${PANEL} ${className}`} aria-label="Tabela em PDF">
+          <p className="flex items-center justify-center gap-2 bg-[#facc15] px-4 py-2 text-center text-xs font-black uppercase tracking-[0.14em] text-[#0b1220]">
+            <span aria-hidden>📘</span> {offer.coverLabel}
+          </p>
+          <div className={`p-5 ${GLOW}`}>
+            <section ref={ref}>
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-lg font-black leading-tight tracking-tight sm:text-xl">
+                  Leve esta conta impressa, com as datas até o descarte.
+                </h2>
+                <p className="shrink-0 whitespace-nowrap text-3xl font-black leading-none tracking-tight text-[#facc15]">{price}</p>
+              </div>
+              <div className="mt-4">{buttons(false)}</div>
+            </section>
+            {offer.addon ? (
+              <p className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-center text-xs font-semibold leading-snug text-slate-200">
+                {offer.addon}
+              </p>
+            ) : null}
+            {children ? <div className="mt-5">{children}</div> : null}
+            <div className="mt-5 border-t border-white/15 pt-5">
+              <h3 className="text-lg font-black leading-tight tracking-tight">{offer.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
+                {lead ? <strong className="text-white">{lead} </strong> : null}
+                {offer.hook}
+              </p>
+              <ul className="mt-4 space-y-2 text-sm font-semibold text-slate-100">
+                {offer.bullets.map((b) => (
+                  <li key={b} className="flex gap-2">
+                    <Check />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+              {offer.anchor ? (
+                <p className="mt-4 rounded-lg border-l-4 border-[#facc15] bg-white/5 px-3 py-2 text-sm font-semibold leading-snug text-slate-200">
+                  {offer.anchor}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </aside>
+        <OfferBar offer={offer} show={passed} href={buyHref} direct />
+      </>
+    );
+  }
+
   // card e result (das outras calculadoras): mesmo painel; result abre com o dado calculado.
-  const kicker = variant === 'result' ? (isTable ? 'Leve esta conta impressa' : 'Próximo passo') : subject ? `Para quem usa ${subject}` : offer.coverLabel;
+  const kicker = variant === 'result' ? 'Próximo passo' : subject ? `Para quem usa ${subject}` : offer.coverLabel;
   return (
     <>
       <aside

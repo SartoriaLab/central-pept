@@ -106,6 +106,7 @@ Feed, sitemap, busca, páginas de tag e imagem de compartilhamento saem sozinhos
    cálculo da visita o número aparece na hora e o topo da oferta traz uma pergunta opcional com os números da pessoa
    (`lib/quiz-frasco.ts`, `FrascoQuiz`; desliga em `QUIZ_GATE_ENABLED`); a resposta vira a explicação no lugar dela.
    Não trave o resultado atrás da pergunta (testado e desfeito em 21/11/2026). Evento `Quiz Frasco`. Ordem da tela: número e seringa → oferta (copy com o nome do peptídeo, prop `subject`; botão verde direto no checkout, botão para a página) → detalhes do frasco.
+   Na oferta da tabela, preço e botão vêm primeiro e a pergunta depois deles (04/12/2026: o botão ficava quase duas telas abaixo do número). Com resultado, o banner do app some (`globals.css`). Evento `Oferta Tabela Vista` conta quem viu o botão.
    Preço de lançamento: `launch` no ebook gera a frase "R$ X nas N primeiras unidades. Depois, R$ Y". Só vale
    enquanto o aumento vai acontecer: ao subir o preço na Kiwify, apague `launch` e ponha `price: after` no mesmo dia.
    Tabela personalizada (`TAB`, R$ 14,90 desde 24/11/2026): é a oferta do **resultado** (`tableOffer()` → prop `tableOffer`), com o
@@ -237,7 +238,7 @@ Feed, sitemap, busca, páginas de tag e imagem de compartilhamento saem sozinhos
   ainda não existe envio.
 - Eventos de analytics: `lib/track.ts` (nomes em `lib/event-names.ts`). As ações de `STORED_EVENTS`
   (`lib/site-events.ts`) vão para a tabela `site_events` via `/api/evento`; relatório em
-  `/admin/assistente/eventos`. "Visto" e "calculado" não vão ao banco (volume): visitas vêm da Vercel Analytics.
+  `/admin/assistente/eventos`. "Visto" (menos `Oferta Tabela Vista`) e "calculado" não vão ao banco (volume): visitas vêm da Vercel Analytics.
 
 ## Cuidados
 

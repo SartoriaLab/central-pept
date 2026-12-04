@@ -1,7 +1,7 @@
 'use client';
 
 // Pergunta do frasco na calculadora de reconstituição, com os números que a pessoa digitou.
-// Opcional: o resultado aparece antes. A resposta vira o primeiro bloco da oferta (FrascoFeedback).
+// Opcional: o resultado aparece antes. A resposta (FrascoFeedback) entra no lugar da pergunta.
 
 import type { FrascoQuiz as Quiz, QuizAnswer } from '@/lib/quiz-frasco';
 import { fmtMg } from '@/lib/quiz-frasco';
@@ -16,7 +16,7 @@ function fmtMl(n: number): string {
   return `${(Math.round(n * 100) / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ml`;
 }
 
-// Teste opcional no topo da oferta do resultado (painel escuro). O número já está na tela acima;
+// Teste opcional na oferta do resultado (painel escuro; na tabela, depois do botão de compra). O número já está na tela acima;
 // a pergunta não trava nada. Respondida, vira o FrascoFeedback no mesmo lugar.
 export default function FrascoQuiz({ quiz, peptideName, onAnswer }: Props) {
   const of = peptideName ? ` de ${peptideName}` : '';
@@ -55,7 +55,7 @@ export default function FrascoQuiz({ quiz, peptideName, onAnswer }: Props) {
 }
 
 /**
- * Resposta da pergunta, no topo da oferta. `next` diz o que vem logo abaixo: o guia do frasco
+ * Resposta da pergunta, no lugar dela. `next` diz o que a oferta vende: o guia do frasco
  * ou a tabela com os números da pessoa (a frase final faz a ponte para a oferta certa).
  */
 export function FrascoFeedback({ quiz, answer, next = 'guia' }: { quiz: Quiz; answer: QuizAnswer; next?: 'guia' | 'tabela' }) {

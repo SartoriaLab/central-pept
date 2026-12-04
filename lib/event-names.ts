@@ -14,6 +14,8 @@ export const EVENTS = {
   // Funil dos ebooks: props { ebook: id do ebook, posicao: card | line | result | barra | landing-*,
   // pagina: caminho da página onde a oferta apareceu }
   ebookView: 'Ebook Visto',
+  // Botão da tabela apareceu na tela, no resultado da reconstituição (vai para o banco; uma vez por carregamento).
+  tableOfferView: 'Oferta Tabela Vista',
   ebookClick: 'Ebook Clique',
   ebookCheckout: 'Ebook Checkout',
   // Visita à landing (props { ebook, origem }) e clique no pacote dentro da landing de um guia.

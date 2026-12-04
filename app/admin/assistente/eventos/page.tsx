@@ -99,7 +99,17 @@ async function getReport(days: number) {
     .from(siteEvents)
     .where(inPeriod);
 
+  // Oferta da tabela no resultado: quem viu o botão e quem foi ao checkout (botão ou barra fixa).
+  const [tableOffer] = await db
+    .select({
+      views: sql<number>`count(*) filter (where ${siteEvents.name} = ${EVENTS.tableOfferView})::int`,
+      checkouts: sql<number>`count(*) filter (where ${siteEvents.name} = ${EVENTS.ebookCheckout} and ${siteEvents.ebook} = 'TAB' and ${siteEvents.position} in ('result', 'barra'))::int`,
+    })
+    .from(siteEvents)
+    .where(inPeriod);
+
   return {
+    tableOffer: tableOffer ?? { views: 0, checkouts: 0 },
     quiz: quiz ?? { certa: 0, errada: 0, naoSei: 0, cliques: 0 },
     byName,
     offerByPage,
@@ -204,6 +214,14 @@ export default async function EventosPage({ searchParams }: { searchParams: Prom
           <td className="p-2">{r.quiz.naoSei}</td>
           <td className="p-2">{r.quiz.cliques}</td>
           <td className="p-2">{pct(r.quiz.cliques, r.quiz.certa + r.quiz.errada + r.quiz.naoSei)}</td>
+        </tr>
+      </Table>
+
+      <Table title="Oferta da tabela no resultado (vista gravada desde dezembro de 2026)" head={['Viu o botão', 'Foi ao checkout', 'Taxa']} empty="">
+        <tr className="border-t border-gray-100">
+          <td className="p-2">{r.tableOffer.views}</td>
+          <td className="p-2">{r.tableOffer.checkouts}</td>
+          <td className="p-2">{pct(r.tableOffer.checkouts, r.tableOffer.views)}</td>
         </tr>
       </Table>
 

@@ -3,8 +3,12 @@
 
 import { EVENTS } from './event-names';
 
-/** Eventos que vão para o banco: só ações, nunca "visto"/"calculado" (volume alto). */
+/**
+ * Eventos que vão para o banco: só ações, nunca "visto"/"calculado" (volume alto). Exceção: a oferta da
+ * tabela no resultado, para saber quantas pessoas chegam a ver o botão.
+ */
 export const STORED_EVENTS: ReadonlySet<string> = new Set([
+  EVENTS.tableOfferView,
   EVENTS.ebookClick,
   EVENTS.ebookCheckout,
   EVENTS.ebookLanding,
